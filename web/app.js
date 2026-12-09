@@ -36,6 +36,7 @@ import { mountCompanyDirectory } from './company-directory.js';
 import { mountDossierAdmin } from './dossier.js';
 import { mountTechClientApp } from './tech-client.js';
 import { mountSmtpNotifications } from './smtp-notifications.js';
+import { mountClientAdminAccess } from './client-admin-access.js';
 
 const API = '/v1/platform';
 const DASHBOARD_PATH = '/home';
@@ -532,6 +533,8 @@ function preservePortalLink(query = new URLSearchParams(location.search)) {
 }
 
 function showAuth(setupRequired, message = '', preserveRoute = false) {
+  $('profileClientApp').hidden = true;
+  clientAdminAccess.reset();
   showPageAgenda();
   $('successWorkspace').replaceChildren();
   club.close();
@@ -643,6 +646,7 @@ function applySession(session) {
   $('authView').hidden = true;
   renderSessionNames(session.user);
   $('profileRole').textContent = isAdmin() ? 'Administrador' : 'Equipe';
+  $('profileClientApp').hidden = !(isAdmin() && session.user.active === true);
   $('profileAvatar').hidden = true;
   $('profileAvatar').removeAttribute('src');
   $('railDossiers').hidden = !canResource('dossiers');
@@ -2751,6 +2755,11 @@ const sectorNavigation = mountSectorNavigation();
 const tickets = mountSupportTickets({ root: $('supportTicketsView'), request });
 const club = mountClub($('clubRoot'), { request, onAuthError: displayError });
 const maxhub = mountMaxHub($('maxHubRoot'), { request, onAuthError: displayError, onProfileChange: syncProfileAvatar });
+const clientAdminAccess = mountClientAdminAccess({
+  trigger: $('profileClientApp'), request,
+  allowed: () => isAdmin() && state.session?.user?.active === true,
+  onAuthError: displayError,
+});
 mountPortal(() => openChat(), () => sectorNavigation.open('whatsapp'));
 window.addEventListener('popstate', openLinkedChat);
 async function restoreSession() {
