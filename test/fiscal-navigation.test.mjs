@@ -14,6 +14,7 @@ function leaves(items) {
 test('o Fiscal mantém a ordem solicitada e distingue o quadro de obrigações dos menus Federal e Estadual', () => {
   assert.deepEqual(hierarchy(fiscalNavigation()), [
     'Painel Tributário', 'Obrigações', 'Entregas', 'Minha Carteira',
+    { heading: 'Workspace', divider: true }, 'Cobrança de Documentos',
     { heading: 'Painel Tributário', divider: true }, 'Clientes', 'Documentos do GOB',
     { 'Obrigações': [
       { Federal: ['DCTFWEB', 'DEFIS', 'DMED', 'ECD SPED', 'ECF SPED', 'EFD CONTRIBUIÇÕES', 'ESOCIAL', 'PGDAS', 'REINF (R-2099)', 'REINF (R-4099)'] },
@@ -92,7 +93,7 @@ test('a empresa organiza a navegação, notas e GOB antes do cadastro e restring
   const company = fiscalNavigation({ company: true, canConfigure: true });
   assert.deepEqual(company.map(item => item.heading ? item.label : item.id), [
     'NAVEGAÇÃO', 'overview', 'obrigacoes', 'processos', 'solicitacoes',
-    'TRIBUTÁRIO', 'fiscal-notas', 'integracoes-gob', 'CADASTRO', 'certificados',
+    'Workspace', 'cobranca-documentos', 'TRIBUTÁRIO', 'fiscal-notas', 'integracoes-gob', 'CADASTRO', 'certificados',
     'credenciais', 'procuracoes', 'configuracoes',
   ]);
   assert.deepEqual(company.find(item => item.id === 'fiscal-notas').children.map(item => item.label), ['NF-e', 'CT-e', 'NFC-e', 'NFS-e']);
@@ -108,4 +109,9 @@ test('a empresa organiza a navegação, notas e GOB antes do cadastro e restring
   for (const id of ['obrigacoes', 'processos', 'solicitacoes', 'configuracoes']) assert.ok(!restricted.includes(id));
   assert.ok(restricted.includes('federal-defis'));
   assert.ok(restricted.includes('notas-nfe'));
+});
+
+
+test('auditoria fiscal pode ser oculta para perfil sem permissão, inclusive na ficha da empresa', () => {
+  for (const company of [false,true]) assert.ok(!leaves(fiscalNavigation({company,audit:false})).some(item=>item.id==='cobranca-documentos'));
 });

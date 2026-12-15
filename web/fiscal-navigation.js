@@ -6,6 +6,8 @@ const navigation = [
   leaf('obrigacoes', 'Obrigações', 'list-task'),
   leaf('entregas', 'Entregas', 'check2'),
   leaf('carteira', 'Minha Carteira', 'briefcase'),
+  { label: 'Workspace', heading: true, divider: true },
+  leaf('cobranca-documentos', 'Cobrança de Documentos', 'folder2-open'),
   { label: 'Painel Tributário', heading: true, divider: true },
   leaf('clientes', 'Clientes', 'people'),
   leaf('documentos-gob', 'Documentos do GOB', 'folder2-open'),
@@ -87,6 +89,8 @@ const companyNavigation = [
   leaf('obrigacoes', 'Obrigações', 'list-task'),
   leaf('processos', 'Processos', 'diagram-3'),
   leaf('solicitacoes', 'Solicitações', 'inbox'),
+  { label: 'Workspace', heading: true, divider: true },
+  leaf('cobranca-documentos', 'Cobrança de Documentos', 'folder2-open'),
   { label: 'TRIBUTÁRIO', heading: true, divider: true },
   group('fiscal-notas', 'Notas Fiscais', 'receipt', [
     leaf('notas-nfe', 'NF-e'),
@@ -115,10 +119,11 @@ export function fiscalPanel(id) {
   return panelsById.get(id);
 }
 
-export function fiscalNavigation({ activities = true, company = false, canConfigure = false } = {}) {
+export function fiscalNavigation({ activities = true, company = false, canConfigure = false, audit = true } = {}) {
   return (company ? companyNavigation : navigation).filter(item =>
     (activities || !['obrigacoes', 'entregas', 'processos', 'solicitacoes'].includes(item.id))
-    && (item.id !== 'configuracoes' || canConfigure));
+    && (item.id !== 'configuracoes' || canConfigure)
+    && (audit || (item.id !== 'cobranca-documentos' && !(item.heading && item.label === 'Workspace'))));
 }
 
 const companyTabPanels = Object.freeze({
@@ -195,3 +200,4 @@ export function fiscalCompanyRoute(pathname, search = '') {
   }
   return route;
 }
+

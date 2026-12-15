@@ -1,3 +1,6 @@
+import { FiscalAuditService, startFiscalAuditWorker } from '../fiscal-audit/service.mjs';
+import { createFiscalAuditRouter } from '../fiscal-audit/routes.mjs';
+import { SiegClient } from '../fiscal-audit/sieg.mjs';
 import { collectCertificatePage } from '../agent/certificate-page.mjs';
 import { AdnCollectionService, startAdnCollection } from '../clients/adn-collection.mjs';
 import { createFiscalReader } from '../clients/fiscal-reader.mjs';
@@ -107,6 +110,8 @@ const gobCollection = new GobCollectionService({ platformStore, clients, service
 await gobCollection.initialize();
 const questor = new QuestorStore({ platformStore, clients });
 await questor.initialize();
+const fiscalAudit = new FiscalAuditService({platformStore,clients,questor,gobCollection,documentRequests,sieg:new SiegClient()});
+await fiscalAudit.initialize();
 const secureCookies = process.env.COOKIE_SECURE !== 'false';
 const accessAdmin = createClientAccessAdminRouter({ accessStore, clientStore: clients, assistanceStore, adminSessionStore, secureCookies });
 const clientAdmin = createClientAdminRouter({ clients, certificates, accessStore, accessAdmin, workspaceStore, documentRequests, questor, adnCollection, gobCollection });
@@ -154,6 +159,7 @@ const platformRouter = createPlatformRouter({ agentPackages, agentManagement: cr
   maxhubObjectives: createObjectiveRouter(objectives), maxhubAssessments: createMaxHubAssessmentRouter(assessments),
   maxhubCore: createMaxHubCoreRouter(maxhubCore), maxhubFeed: createMaxHubFeedRouter(maxhubFeed),
   bootstrapTokenSha256, secureCookies, clientAdmin, fiscalReader: createFiscalReader({ clients, certificates, store: platformStore, adnCollection, questor }),
+  fiscalAudit: createFiscalAuditRouter(fiscalAudit),
   questor: createQuestorPlatformRouter({ store: questor, clients }),
   gob: createGobRouter({ clients, service: gobService, collection: gobCollection }), dossierRouter, smtpNotifications, support: createSupportRouter(supportStore) });
 const server = createApiServer({ agentMonitor, agentPackages, store, consultationStore: clients, agentRegistry: platformStore, platformRouter, whatsapp,
@@ -164,6 +170,7 @@ const server = createApiServer({ agentMonitor, agentPackages, store, consultatio
 const io = chat.attach(server);
 const stopAdnCollection = startAdnCollection(adnCollection);
 const stopGobCollection = startGobCollection(gobCollection);
+const stopFiscalAudit = startFiscalAuditWorker(fiscalAudit);
 const stopCrmDelivery = startCrmDelivery(marketingCrmStore, crmMail);
 const stopSmtpDelivery = startSmtpDelivery(smtpStore);
 server.listen(port, host, () => console.log(`TRIBUTO API ouvindo em ${host}:${port}`));
@@ -172,7 +179,7 @@ async function stop() {
   if (stopping) return;
   stopping = true;
   try {
-    await Promise.all([stopAdnCollection(), stopGobCollection(), stopCrmDelivery(), stopSmtpDelivery()]);
+    await Promise.all([stopAdnCollection(), stopGobCollection(), stopFiscalAudit(), stopCrmDelivery(), stopSmtpDelivery()]);
     await bridge?.close();
     await io.close();
     await store.close();
@@ -183,3 +190,4 @@ async function stop() {
   }
 }
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, stop);
+

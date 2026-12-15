@@ -141,6 +141,8 @@ const ALLOWED = new Map([
   ['/fiscal-dashboard.js', ['fiscal-dashboard.js', 'text/javascript; charset=utf-8']],
   ['/fiscal-navigation.js', ['fiscal-navigation.js', 'text/javascript; charset=utf-8']],
   ['/fiscal-area.js', ['fiscal-area.js', 'text/javascript; charset=utf-8']],
+  ['/fiscal-audit.js', ['fiscal-audit.js', 'text/javascript; charset=utf-8']],
+  ['/fiscal-audit.css', ['fiscal-audit.css', 'text/css; charset=utf-8']],
   ['/fiscal-company-workspace.js', ['fiscal-company-workspace.js', 'text/javascript; charset=utf-8']],
   ['/fiscal-portfolio-transfer.js', ['fiscal-portfolio-transfer.js', 'text/javascript; charset=utf-8']],
   ['/questor-status.js', ['questor-status.js', 'text/javascript; charset=utf-8']],
@@ -196,3 +198,4 @@ export async function serveStatic(req, res, pathname) {
   }
   return true;
 }
+

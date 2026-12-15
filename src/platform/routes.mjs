@@ -1,3 +1,4 @@
+import { fiscalAuditUser } from '../fiscal-audit/service.mjs';
 import { visibleIdentity } from '../clients/visibility.mjs';
 import { companyScope as permittedCompanyScope } from './policy.mjs';
 import { randomUUID } from 'node:crypto';
@@ -388,7 +389,7 @@ async function validateTaskAssignee(store, assigneeId, module, companyCnpj) {
   }
 }
 
-export function createPlatformRouter({ store, agentPackages, agentManagement, agentMonitoring, chat, whatsapp, club, crm, marketingStories, people, maxhubCore, maxhubFeed, maxhubObjectives, maxhubAssessments, clientAdmin, fiscalReader, gob, questor, dossierRouter, smtpNotifications, support, bootstrapTokenSha256, secureCookies = true, logger = console }) {
+export function createPlatformRouter({ store, agentPackages, agentManagement, agentMonitoring, chat, whatsapp, club, crm, marketingStories, people, maxhubCore, maxhubFeed, maxhubObjectives, maxhubAssessments, clientAdmin, fiscalReader, fiscalAudit, gob, questor, dossierRouter, smtpNotifications, support, bootstrapTokenSha256, secureCookies = true, logger = console }) {
   async function sessionView(user, session, setupRequired = false) {
     const person = publicUser(user);
     if (person) await store.attachNameBadges?.([person]);
@@ -443,7 +444,8 @@ export function createPlatformRouter({ store, agentPackages, agentManagement, ag
 
       const auth = await authenticatePlatformRequest(store, req);
       if (!auth) fail(401, 'UNAUTHORIZED', 'Entre para continuar');
-      const { user, session } = auth;
+      const { session } = auth;
+      const user = route.startsWith('/fiscal/') ? fiscalAuditUser(auth.user) : auth.user;
       if (req.method !== 'GET' && req.method !== 'HEAD') requireCsrf(req, session);
       if (route === '/technology/agents' || route.startsWith('/technology/agents/')) {
         const context = { req, res, route, user, send, readBody: body };
@@ -469,6 +471,9 @@ export function createPlatformRouter({ store, agentPackages, agentManagement, ag
       }
       if (smtpNotifications && (route === '/notifications/smtp' || route === '/notifications/smtp/verify')) {
         return await smtpNotifications.handleHttp({ req, res, route, user, send, readBody: body, logger });
+      }
+      if (fiscalAudit && (route === '/fiscal/audit' || route.startsWith('/fiscal/audit/'))) {
+        return await fiscalAudit({ req, res, route, user, send, readBody: body });
       }
       if (gob && route.startsWith('/fiscal/gob/')) {
         return await gob({ req, res, route, user, send, readBody: body });
@@ -946,3 +951,4 @@ export function createPlatformRouter({ store, agentPackages, agentManagement, ag
     }
   };
 }
+
