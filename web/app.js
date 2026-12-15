@@ -1,3 +1,4 @@
+import { mountFiscalAudit } from './fiscal-audit.js';
 import { resourceAllowed, readResourceGrants, renderResourceGrants } from './resource-permissions.js';
 import { AGENT_MANAGE, AGENT_OVERVIEW, mountTechnologyAgents } from './technology-agents.js';
 import { destroyChat, initChat, openChat } from './chat.js';
@@ -81,6 +82,9 @@ const actionLabels = {
   workItemCreate: 'Criar atividades',
   workItemUpdate: 'Alterar atividades',
   fiscalDocumentsRead: 'Consultar documentos fiscais',
+  fiscalAuditRead: 'Consultar auditoria e cobrança fiscal',
+  fiscalAuditRun: 'Executar auditoria fiscal',
+  fiscalAuditApprove: 'Revisar e aprovar cobranças fiscais',
   sectorTalkRead: 'Consultar o Talk do setor',
   sectorTalkSend: 'Conversar no Talk do setor',
   whatsappRead: 'Consultar o WhatsApp do setor',
@@ -871,6 +875,7 @@ function navigate(view, { replace = false } = {}) {
     clubMood: sector.id === 'rh' && canUse('rh', 'clubMoodRead'),
     dossier: Object.hasOwn(dossierWorkspaces, sector.id) && canResource('dossiers', 'read', sector.id),
     successClients: sector.id === 'sucesso-do-cliente' && canUse('sucesso-do-cliente', 'clientDocumentRead'),
+    fiscalAudit: sector.id === 'fiscal' && canUse('fiscal','fiscalAuditRead') && canUse('fiscal','fiscalDocumentsRead'),
     clientApp: sector.id === 'tecnologia' && canUse('tecnologia', 'clientAppManage'),
     agentRead: sector.id === 'tecnologia' && canUse('tecnologia', 'agentRead'),
     agentManage: sector.id === 'tecnologia' && canUse('tecnologia', 'agentManage'),
@@ -1019,7 +1024,10 @@ function showFiscalPanel(panel) {
     document.title = area.label + ' · Fiscal | Central Maximum';
     if (!closeFiscalArea) {
       fiscalAreaPanel = panel;
-      closeFiscalArea = !panel.startsWith('notas-') && !['clientes', 'certificados'].includes(panel) && canUse('fiscal', 'fiscalDocumentsRead')
+      closeFiscalArea = panel === 'cobranca-documentos'
+        ? mountFiscalAudit($('fiscalArea'), { request, canRead: canUse('fiscal','fiscalAuditRead') && canUse('fiscal','fiscalDocumentsRead'),
+          canRun: canUse('fiscal','fiscalAuditRun'), canApprove: canUse('fiscal','fiscalAuditApprove'), onUnauthorized: displayError })
+        : !panel.startsWith('notas-') && !['clientes', 'certificados'].includes(panel) && canUse('fiscal', 'fiscalDocumentsRead')
         ? mountGobFiscalPortfolio($('fiscalArea'), { panel, request, fiscalCompanyUrl, onUnauthorized: displayError })
         : mountFiscalArea($('fiscalArea'), {
         panel: area, request, clientUrl, canOpenClients: canResource('clients'),
@@ -1585,6 +1593,13 @@ function showCompanyFiscalPanel(panel, fallbackRoute) {
   if (fiscalCompanySelection === selection && disposeFiscalWorkspace) return;
   closeFiscalWorkspace();
   fiscalCompanySelection = selection;
+  if (panel === 'cobranca-documentos') {
+    disposeFiscalWorkspace = mountFiscalAudit($('view-client-fiscal'), {
+      initialKey: route.key, request, canRead: canUse('fiscal','fiscalAuditRead') && canUse('fiscal','fiscalDocumentsRead'),
+      canRun: canUse('fiscal','fiscalAuditRun'), canApprove: canUse('fiscal','fiscalAuditApprove'), onUnauthorized: displayError,
+    });
+    return;
+  }
   disposeFiscalWorkspace = mountFiscalCompanyWorkspace($('view-client-fiscal'), {
     key: route.key, panel, tab: route.tab, period: route.period, noteKey: route.noteKey, request, admin: isAdmin(),
     canReadWork: canUse('fiscal', 'workItemRead'), onSessionExpired: displayError,
@@ -2779,3 +2794,4 @@ async function restoreSession() {
 }
 
 void restoreSession();
+

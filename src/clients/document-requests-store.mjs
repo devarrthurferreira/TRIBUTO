@@ -174,7 +174,7 @@ export class ClientDocumentRequestStore {
       [randomUUID(),clientId,id,actorType,kind,fromStatus,status,note]);
   }
 
-  async create(clientId, input, actorId, verifyScope) {
+  async create(clientId, input, actorId, verifyScope, afterCreate = null) {
     const values = validateDocumentRequest(input);
     const id = randomUUID();
     await this.platformStore.transaction(async connection => {
@@ -188,6 +188,7 @@ export class ClientDocumentRequestStore {
       await this.platformStore.insertAudit(connection, 'client.document-request.create', actorId, clientId,
         { requestId: id, department: values.department, purpose: values.purpose });
       await this.logEvent(connection,{clientId,id,actorType:'equipe',kind:'criado',status:'pendente'});
+      await afterCreate?.(connection,id);
     });
     return { id, ...values, status: 'pendente' };
   }
@@ -305,3 +306,4 @@ export class ClientDocumentRequestStore {
     return file || null;
   }
 }
+

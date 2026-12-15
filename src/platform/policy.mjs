@@ -10,7 +10,7 @@ const MODULE_ACTIONS = Object.freeze({
   whatsappReply: 'edit',
   whatsappTicketUpdate: 'edit'
 });
-const FISCAL_ACTIONS = Object.freeze({ ...MODULE_ACTIONS, fiscalDocumentsRead: 'view' });
+const FISCAL_ACTIONS = Object.freeze({ ...MODULE_ACTIONS, fiscalDocumentsRead: 'view', fiscalAuditRead: 'view', fiscalAuditRun: 'edit', fiscalAuditApprove: 'manage' });
 const MARKETING_ACTIONS = Object.freeze({ ...MODULE_ACTIONS, marketingCrmRead: 'edit', marketingCrmManage: 'edit',
   marketingStoryRead: 'view', marketingStoryManage: 'edit' });
 const RH_ACTIONS = Object.freeze({ ...MODULE_ACTIONS, clubMoodRead: 'manage' });
@@ -26,6 +26,9 @@ const SUCCESS_ACTIONS = Object.freeze({clientDocumentRead:'view',clientDocumentC
 const DOSSIER_MODULE_ACTIONS = Object.freeze({ ...MODULE_ACTIONS, ...DOSSIER_ACTIONS, ...SUCCESS_ACTIONS });
 const DIRECTOR_MODULE_ACTIONS = Object.freeze({ ...DOSSIER_MODULE_ACTIONS, ...DOSSIER_FEES_ACTIONS });
 const ACTION_PREREQUISITES = new Map([
+  ['fiscalAuditRead', 'fiscalDocumentsRead'],
+  ['fiscalAuditRun', 'fiscalAuditRead'],
+  ['fiscalAuditApprove', 'fiscalAuditRead'],
   ['workItemCreate', 'workItemRead'],
   ['workItemUpdate', 'workItemRead'],
   ['sectorTalkSend', 'sectorTalkRead'],
@@ -174,3 +177,4 @@ export function publicUser(user) {
     tenureYears: user.tenureYears ?? completedTenureYears(user.admissionDate),
     ...(user.nameBadges ? { nameBadges: user.nameBadges } : {}) };
 }
+

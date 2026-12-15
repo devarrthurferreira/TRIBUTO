@@ -34,7 +34,7 @@ function activityPanel(sector) {
 function sectionOptions(sector) {
   if (sector.id === 'rh') return rhNavigation(sector);
   if (sector.id === 'fiscal') {
-    const panels = fiscalNavigation({ activities: sector.activities, company: Boolean(sector.companyKey), canConfigure: sector.canConfigure });
+    const panels = fiscalNavigation({ activities: sector.activities, company: Boolean(sector.companyKey), canConfigure: sector.canConfigure, audit: sector.fiscalAudit !== false });
     if (sector.activities && !sector.companyKey) {
       return [panels[0], { id: 'tasks', label: 'Tarefas', icon: 'list-task' }, ...panels.slice(1)];
     }
@@ -535,3 +535,4 @@ export function mountSectorNavigation() {
   window.addEventListener('popstate', syncLocation);
   return { activate, leave, open, selectPanel, selectCrmSection };
 }
+
