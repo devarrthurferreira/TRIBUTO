@@ -984,6 +984,9 @@ function showDossierPanel(module, panel) {
   const active = panel === 'dossier' && readable;
   $(heading).hidden = active;
   $(shortcut).hidden = panel !== 'overview' || !readable;
+  if (module === 'diretoria') {
+    $('boardCreateDossier').hidden = panel !== 'overview' || !canResource('dossiers', 'create', module);
+  }
   const root = $(rootId);
   root.hidden = !active;
   if (active) {
@@ -2581,6 +2584,11 @@ function setupEvents() {
   for (const id of ['openDossier', 'openBoardDossier']) {
     $(id).addEventListener('click', () => sectorNavigation.selectPanel('dossier'));
   }
+  $('boardCreateDossier').addEventListener('click', () => {
+    if (state.view !== 'diretoria' || !canResource('dossiers', 'create', 'diretoria')) return;
+    sectorNavigation.selectPanel('dossier');
+    dossierCleanup?.openCreate();
+  });
   $('openSmtpNotifications').addEventListener('click', () => sectorNavigation.selectPanel('notifications'));
   $('openRhMood').addEventListener('click', () => sectorNavigation.selectPanel('humor'));
   $('newFiscalObligation').addEventListener('click', () => openWorkItemDialog('fiscal'));

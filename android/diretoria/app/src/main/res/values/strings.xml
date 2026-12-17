@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TRIBUTO Diretoria</string>
+    <string name="asset_statements" translatable="false">[{\"relation\":[\"delegate_permission/common.handle_all_urls\"],\"target\":{\"namespace\":\"web\",\"site\":\"https://authentic-lightcyan-wallaby-50.hostingersite.com\"}}]</string>
+    <color name="brand">#770004</color>
+</resources>

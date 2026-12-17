@@ -70,6 +70,8 @@ const ALLOWED = new Map([
   ['/resource-permissions.js', ['resource-permissions.js', 'text/javascript; charset=utf-8']],
   ['/client-wizard.js', ['client-wizard.js', 'text/javascript; charset=utf-8']],
   ['/client-wizard.css', ['client-wizard.css', 'text/css; charset=utf-8']],
+  ['/.well-known/assetlinks.json', ['.well-known/assetlinks.json', 'application/json; charset=utf-8']],
+  ['/setor/diretoria/aplicativo.apk', ['diretoria-app.apk', 'application/vnd.android.package-archive']],
   ['/dossie', ['dossier-public.html', 'text/html; charset=utf-8']],
   ['/dossie/', ['dossier-public.html', 'text/html; charset=utf-8']],
   ['/dossier-form.js', ['dossier-form.js', 'text/javascript; charset=utf-8']],
