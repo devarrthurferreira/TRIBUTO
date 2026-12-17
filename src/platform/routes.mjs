@@ -1,3 +1,4 @@
+import { createTechnologyUsersHandler } from './technology-users.mjs';
 import { visibleIdentity } from '../clients/visibility.mjs';
 import { companyScope as permittedCompanyScope } from './policy.mjs';
 import { randomUUID } from 'node:crypto';
@@ -404,6 +405,7 @@ export function createPlatformRouter({ store, agentPackages, agentManagement, ag
     res.setHeader('set-cookie', cookieHeader(token, secureCookies, rememberMe ? lifetime : undefined));
     return sessionView(store.scopeUser ? await store.scopeUser(user) : user, session);
   }
+  const technologyUsers = createTechnologyUsersHandler({ store, onReset: id => chat?.disconnectSession(id) });
   return async function handlePlatform(req, res, pathname) {
     if (pathname !== '/v1/platform' && !pathname.startsWith('/v1/platform/')) return false;
     try {
@@ -445,6 +447,9 @@ export function createPlatformRouter({ store, agentPackages, agentManagement, ag
       if (!auth) fail(401, 'UNAUTHORIZED', 'Entre para continuar');
       const { user, session } = auth;
       if (req.method !== 'GET' && req.method !== 'HEAD') requireCsrf(req, session);
+      if (route === '/technology/users' || route.startsWith('/technology/users/')) {
+        return await technologyUsers({ req, res, route, user, send, readBody: body });
+      }
       if (route === '/technology/agents' || route.startsWith('/technology/agents/')) {
         const context = { req, res, route, user, send, readBody: body };
         if (agentMonitoring && req.method === 'GET' && ['/technology/agents', '/technology/agents/monitor', '/technology/agents/monitor/history'].includes(route)) {

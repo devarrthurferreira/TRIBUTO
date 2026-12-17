@@ -52,7 +52,7 @@ function sectionOptions(sector) {
   if (sector.dossier) options.push({ id: 'dossier', label: 'Dossiês' });
   if (sector.notifications) options.push({ id: 'notifications', label: 'Notificações e envios' });
   if (sector.admin && sector.id === 'tecnologia') {
-    options.push({ id: 'users', label: 'Equipe e acessos', href: '/home#users' });
+    options.push({ id: 'users', label: 'Usuários' });
 
   }
   if (sector.id === 'tecnologia' && sector.agentRead) {
