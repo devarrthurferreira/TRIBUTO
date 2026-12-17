@@ -20,7 +20,11 @@ jobs:
         with:
           gradle-version: '8.13'
       - name: Install Android SDK
-        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
+        run: |
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
       - name: Build unsigned APK
         run: gradle -p android/diretoria :app:assembleRelease --no-daemon
       - name: Export public build tools for local signing
