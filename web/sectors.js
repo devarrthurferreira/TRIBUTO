@@ -133,6 +133,36 @@ export function mountSectorNavigation() {
   const rail = get('globalRail');
   const railToggle = get('railToggle');
   const visibilityToggle = get('toggleSideNavigation');
+  const directorMenu = get('directorMobileMenu');
+  const directorBackdrop = get('directorMenuBackdrop');
+  function setDirectorMenu(open, focus = false) {
+    const visible = Boolean(open && context?.id === 'diretoria' && narrowViewport.matches);
+    app.toggleAttribute('data-director-menu-open', visible);
+    directorMenu.setAttribute('aria-expanded', String(visible));
+    directorMenu.setAttribute('aria-label', visible ? 'Fechar menu da Diretoria' : 'Abrir menu da Diretoria');
+    directorBackdrop.hidden = !visible;
+    if (context?.id === 'diretoria' && narrowViewport.matches && activeArea === 'setor') {
+      expanded = visible;
+      subnav.hidden = !visible;
+      crmRail.hidden = true;
+      buttons.setor.setAttribute('aria-expanded', String(visible));
+    }
+    if (focus) directorMenu.focus();
+  }
+  directorMenu.addEventListener('click', () => setDirectorMenu(!app.hasAttribute('data-director-menu-open')));
+  directorBackdrop.addEventListener('click', () => setDirectorMenu(false, true));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && app.hasAttribute('data-director-menu-open')) {
+      event.preventDefault();
+      event.stopPropagation();
+      setDirectorMenu(false, true);
+    }
+  });
+  nav.addEventListener('click', event => {
+    if (app.hasAttribute('data-director-menu-open') && event.target.closest('a, [data-sector-area="whatsapp"]')) {
+      setDirectorMenu(false);
+    }
+  });
   const visibilityPreference = 'maximum:side-navigation-hidden';
   function setSideNavigationHidden(hidden) {
     app.toggleAttribute('data-navigation-hidden', hidden);
@@ -387,6 +417,7 @@ export function mountSectorNavigation() {
     const compactFocused = crmRail.contains(document.activeElement);
     if (mobile && !retainFocus) expanded = false;
     syncLocation();
+    if (app.hasAttribute('data-director-menu-open')) setDirectorMenu(false);
     if (compactFocused) crmRail.querySelector('[aria-current]')?.focus({ preventScroll: true });
     if (retainFocus) return;
     if (mobile || !fromSubnav) get('conteudo').focus({ preventScroll: true });
@@ -472,6 +503,7 @@ export function mountSectorNavigation() {
   }
 
   function leave() {
+    if (app.hasAttribute('data-director-menu-open')) setDirectorMenu(false);
     context?.onPanelChange?.(null);
     if (context) stopWhatsApp?.();
     stopWhatsApp = undefined;
@@ -527,6 +559,7 @@ export function mountSectorNavigation() {
     buttons.setor.focus();
   });
   narrowViewport.addEventListener('change', ({ matches }) => {
+    if (!matches && app.hasAttribute('data-director-menu-open')) setDirectorMenu(false);
     setRailExpanded(!matches && savedRailWidth());
     if (activeArea !== 'setor' || !['crm', 'humor', 'dossier', 'notifications'].includes(selectedPanel)) return;
     expanded = !matches;

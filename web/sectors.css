@@ -484,6 +484,78 @@
   border-radius: 3px;
   position: relative;
 }
+
+#directorMobileMenu { display: none; }
+.director-app-download { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.director-menu-backdrop { display: none; }
+
+@media (max-width: 700px) {
+  .app-shell[data-view="diretoria"] #directorMobileMenu { display: grid; }
+  .app-shell[data-view="diretoria"] :is(#toggleSideNavigation, #openMenu, #sidebar) { display: none !important; }
+  .app-shell[data-view="diretoria"] #sectorNavigation { display: none !important; }
+  .app-shell[data-view="diretoria"][data-director-menu-open] #directorMenuBackdrop:not([hidden]) {
+    display: block;
+    position: fixed;
+    inset: var(--portal-header-size) 0 0;
+    z-index: 20;
+    border: 0;
+    background: rgb(20 12 18 / 35%);
+  }
+  .app-shell[data-view="diretoria"][data-director-menu-open] #sectorNavigation:not([hidden]) {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed;
+    inset: var(--portal-header-size) auto 0 0;
+    z-index: 22;
+    width: min(320px, calc(100vw - 32px));
+    min-height: 0;
+    padding: 0;
+    overflow-y: auto;
+    background: var(--portal-surface);
+    box-shadow: 8px 0 24px rgb(40 12 22 / 16%);
+  }
+  .app-shell[data-view="diretoria"][data-director-menu-open] #globalRail {
+    position: static;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex: none;
+    align-items: stretch;
+    padding: 12px;
+    border: 0;
+    box-shadow: none;
+  }
+  .app-shell[data-view="diretoria"] #railToggle,
+  .app-shell[data-view="diretoria"] #sectorCrmRail,
+  .app-shell[data-view="diretoria"][data-sector-area="setor"] #globalRail [data-sector-area="setor"] { display: none !important; }
+  .app-shell[data-view="diretoria"] #globalRail :is(.sector-rail-items, .sector-rail-destinations) {
+    align-items: stretch;
+    gap: 4px;
+  }
+  .app-shell[data-view="diretoria"] #globalRail .sector-rail-button {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    height: auto;
+    min-height: 40px;
+    padding: 8px 10px;
+    font-size: 17px;
+  }
+  .app-shell[data-view="diretoria"] #globalRail .rail-label { display: inline; font-size: 13px; }
+  .app-shell[data-view="diretoria"] #sectorSubnav {
+    position: static;
+    order: -1;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    overflow: visible;
+    padding: 16px 12px;
+    border: 0;
+    box-shadow: none;
+  }
+  .director-app-download { margin-top: 8px; }
+}
 .portal-sidebar-icon::before {
   content: '';
   position: absolute;
