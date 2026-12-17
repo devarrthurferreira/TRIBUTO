@@ -205,7 +205,7 @@ export function mountSectorNavigation() {
     }
   });
   document.addEventListener('click', event => {
-    if (!narrowViewport.matches) return;
+    if (!narrowViewport.matches || app.hasAttribute('data-director-menu-open')) return;
     if (!railToggle.contains(event.target)) setRailExpanded(false);
     if (activeArea === 'setor' && expanded && !nav.contains(event.target)) {
       expanded = false;
