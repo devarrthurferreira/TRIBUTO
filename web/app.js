@@ -1,3 +1,4 @@
+import { mountTechnologyUsers } from './technology-users.js';
 import { resourceAllowed, readResourceGrants, renderResourceGrants } from './resource-permissions.js';
 import { AGENT_MANAGE, AGENT_OVERVIEW, mountTechnologyAgents } from './technology-agents.js';
 import { destroyChat, initChat, openChat } from './chat.js';
@@ -288,7 +289,7 @@ function showSectorSummary(sector, panel) {
   }
   if (id === 'tecnologia' && allowed('agentRead')) addShortcut('Agentes', () => sectorNavigation.selectPanel(AGENT_OVERVIEW));
   if (id === 'tecnologia' && isAdmin()) {
-    addShortcut('Equipe e acessos', () => navigate('users'));
+    addShortcut('Usuários', () => sectorNavigation.selectPanel('users'));
   }
   if (!jobs.length) feedback.textContent = 'Nenhum indicador numérico autorizado ou integrado neste módulo. Os atalhos disponíveis continuam acessíveis.';
   else void Promise.all(jobs).then(() => {
@@ -530,7 +531,7 @@ function preservePortalLink(query = new URLSearchParams(location.search)) {
     || location.pathname === SECTOR_PREFIX + 'fiscal' || Boolean(fiscalCompanyRoute(location.pathname, location.search))
     || (location.pathname.startsWith(SECTOR_PREFIX) && panel === 'dossier'
       && Object.hasOwn(dossierWorkspaces, location.pathname.slice(SECTOR_PREFIX.length)))
-    || (location.pathname === `${SECTOR_PREFIX}tecnologia` && ['notifications', 'app-cliente', AGENT_OVERVIEW, AGENT_MANAGE].includes(panel));
+    || (location.pathname === `${SECTOR_PREFIX}tecnologia` && ['notifications', 'app-cliente', 'users', AGENT_OVERVIEW, AGENT_MANAGE].includes(panel));
 }
 
 function showAuth(setupRequired, message = '', preserveRoute = false) {
@@ -551,6 +552,7 @@ function showAuth(setupRequired, message = '', preserveRoute = false) {
   userBadges.close();
   destroyChat();
   closeTechClientApp();
+  closeTechnologyUsers();
   sectorNavigation.leave();
   tickets.hide();
   setChatNotification();
@@ -862,7 +864,7 @@ function navigate(view, { replace = false } = {}) {
   if (currentUrl !== targetUrl) history.replaceState(null, '', targetUrl);
   closeMenu();
   const sector = allModules.find(({ id }) => id === (fiscalWorkspace ? 'fiscal' : state.view));
-  if (sector?.id !== 'tecnologia') closeTechClientApp();
+  if (sector?.id !== 'tecnologia') { closeTechClientApp(); closeTechnologyUsers(); }
   sectorNavigation.activate(sector ? {
     id: sector.id, label: sector.label, session: state.session, admin: isAdmin(),
     ...(fiscalWorkspace ? { companyKey: clientRoute.key, canConfigure: canResource('clients', 'read') && canResource('clients', 'edit'), companyName: state.companies.find(company => company.cnpj === clientRoute.key)?.name } : {}),
@@ -1175,8 +1177,22 @@ function showCustomerSuccessPanel(panel) {
   }
 }
 
+let cleanupTechnologyUsers;
+function closeTechnologyUsers() {
+  cleanupTechnologyUsers?.();
+  cleanupTechnologyUsers = undefined;
+  $('technologyUsers').hidden = true;
+}
+
 let technologyAgentPage, closeTechnologyAgents;
 function showTechnologyPanel(panel) {
+  const usersOpen = panel === 'users' && isAdmin();
+  if (usersOpen) {
+    const root = $('technologyUsers');
+    root.hidden = false;
+    document.title = 'Usuários | Tecnologia';
+    cleanupTechnologyUsers ??= mountTechnologyUsers(root, { request, onAuthError: displayError, onManageAccess: () => navigate('users') });
+  } else closeTechnologyUsers();
   const agentPage = canUse('tecnologia', 'agentRead') && (panel === AGENT_OVERVIEW || panel === AGENT_MANAGE && canUse('tecnologia', 'agentManage')) ? panel : null;
   if (technologyAgentPage !== agentPage) {
     closeTechnologyAgents?.();
@@ -1200,7 +1216,7 @@ function showTechnologyPanel(panel) {
     document.title = 'APP Cliente | Tecnologia';
     cleanupTechClientApp ??= mountTechClientApp(appRoot, {request, openAccess: client => clientWizard.openAccess(client)});
   } else closeTechClientApp();
-  $('technologyHeading').hidden = Boolean(agentPage) || active || appOpen;
+  $('technologyHeading').hidden = Boolean(agentPage) || active || appOpen || usersOpen;
   $('technologyOverview').hidden = !overview || !canUse('tecnologia', 'workItemRead');
   $('technologyRestricted').hidden = !overview || canUse('tecnologia', 'workItemRead');
   $('smtpShortcut').hidden = !overview || !canUse('tecnologia', 'smtpManage');
