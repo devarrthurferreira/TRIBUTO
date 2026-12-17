@@ -115,6 +115,7 @@
       <div class="portal-brand">
         <button id="toggleSideNavigation" class="portal-icon" type="button" aria-label="Ocultar menus laterais" title="Ocultar menus laterais" aria-controls="sectorNavigation sidebar" aria-expanded="true"><span class="portal-sidebar-icon" aria-hidden="true"></span></button>
         <button id="openMenu" class="portal-icon portal-menu" type="button" aria-label="Abrir menu de setores" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-grid" aria-hidden="true"></i></button>
+        <button id="directorMobileMenu" class="portal-icon director-mobile-menu" type="button" aria-label="Abrir menu da Diretoria" aria-controls="sectorNavigation" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>
         <a class="portal-brand-link" href="/home" aria-label="Página inicial da Central Maximum"><img class="portal-logo" src="/maximum-logo.png" width="512" height="107" alt="Maximum Assessoria Contábil"></a>
         <span class="portal-header-divider" aria-hidden="true"></span>
         <span id="portalSector" class="portal-sector">Central Maximum</span>
@@ -151,6 +152,7 @@
         </details>
       </div>
     </header>
+    <button id="directorMenuBackdrop" class="director-menu-backdrop" type="button" aria-label="Fechar menu da Diretoria" hidden></button>
     <div class="portal-content-layout">
     <div id="sectorNavigation" class="sector-navigation" hidden>
       <nav id="globalRail" class="sector-rail" aria-label="Atalhos da Central">
@@ -405,11 +407,15 @@
         </section>
 
         <section class="view" id="view-diretoria" aria-labelledby="diretoriaTitle" hidden>
-          <div id="boardHeading" class="page-heading"><div><h1 id="diretoriaTitle">Diretoria</h1><p>Espaço de acompanhamento da Diretoria.</p></div></div>
+          <div id="boardHeading" class="page-heading">
+            <div><h1 id="diretoriaTitle">Diretoria</h1><p>Espaço de acompanhamento da Diretoria.</p></div>
+            <a class="button button-quiet director-app-download" href="/setor/diretoria/aplicativo.apk" download="TRIBUTO-Diretoria.apk"><i class="bi bi-download" aria-hidden="true"></i> Baixar aplicativo Android</a>
+          </div>
           <article id="boardDossierShortcut" class="module-message" hidden>
             <span aria-hidden="true"><i class="bi bi-folder2-open"></i></span>
             <div><strong>Dossiês</strong><p>Cadastros de integração, links de preenchimento e honorários.</p>
               <button id="openBoardDossier" type="button" class="button button-quiet">Abrir dossiês</button>
+              <button id="boardCreateDossier" type="button" class="button" hidden>Novo dossiê</button>
             </div>
           </article>
           <div id="boardDossierPanel" hidden></div>

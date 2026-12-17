@@ -525,7 +525,8 @@ function preservePortalLink(query = new URLSearchParams(location.search)) {
   if (location.pathname.startsWith(SECTOR_PREFIX) && (query.has('atividade') || ['tasks', 'activities'].includes(query.get('painel')))) return true;
   if (location.pathname.startsWith(SECTOR_PREFIX) && ['talk', 'whatsapp'].includes(query.get('aba'))) return true;
   const panel = query.get('painel');
-  return location.pathname.replace(/\/$/, '') === SHOP_PATH || location.pathname.replace(/\/$/, '') === '/chamados' || isMaxHubPath(location.pathname) || Boolean(clubPageFromPath(location.pathname)) || location.pathname === `${SECTOR_PREFIX}rh`
+  return location.pathname === `${SECTOR_PREFIX}diretoria`
+    || location.pathname.replace(/\/$/, '') === SHOP_PATH || location.pathname.replace(/\/$/, '') === '/chamados' || isMaxHubPath(location.pathname) || Boolean(clubPageFromPath(location.pathname)) || location.pathname === `${SECTOR_PREFIX}rh`
     || location.pathname === SECTOR_PREFIX + 'fiscal' || Boolean(fiscalCompanyRoute(location.pathname, location.search))
     || (location.pathname.startsWith(SECTOR_PREFIX) && panel === 'dossier'
       && Object.hasOwn(dossierWorkspaces, location.pathname.slice(SECTOR_PREFIX.length)))
@@ -984,6 +985,9 @@ function showDossierPanel(module, panel) {
   const active = panel === 'dossier' && readable;
   $(heading).hidden = active;
   $(shortcut).hidden = panel !== 'overview' || !readable;
+  if (module === 'diretoria') {
+    $('boardCreateDossier').hidden = panel !== 'overview' || !canResource('dossiers', 'create', module);
+  }
   const root = $(rootId);
   root.hidden = !active;
   if (active) {
@@ -2581,6 +2585,11 @@ function setupEvents() {
   for (const id of ['openDossier', 'openBoardDossier']) {
     $(id).addEventListener('click', () => sectorNavigation.selectPanel('dossier'));
   }
+  $('boardCreateDossier').addEventListener('click', () => {
+    if (state.view !== 'diretoria' || !canResource('dossiers', 'create', 'diretoria')) return;
+    sectorNavigation.selectPanel('dossier');
+    dossierCleanup?.openCreate();
+  });
   $('openSmtpNotifications').addEventListener('click', () => sectorNavigation.selectPanel('notifications'));
   $('openRhMood').addEventListener('click', () => sectorNavigation.selectPanel('humor'));
   $('newFiscalObligation').addEventListener('click', () => openWorkItemDialog('fiscal'));

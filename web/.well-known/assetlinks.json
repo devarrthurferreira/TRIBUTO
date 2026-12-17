@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "br.com.maximumcontabil.tributo.diretoria",
+      "sha256_cert_fingerprints": [
+        "AA:4B:A3:06:19:EC:42:3B:89:1E:DD:C6:B9:A2:81:BD:2C:CA:EF:E1:E3:39:3A:03:85:A0:B2:63:B1:AA:AB:27"
+      ]
+    }
+  }
+]

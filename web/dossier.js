@@ -713,7 +713,7 @@ export function mountDossierAdmin(root, {
 
   links.addEventListener('click', openLinks);
   void loadList(1);
-  return () => {
+  const cleanup = () => {
     active = false;
     clearTimeout(filterTimer);
     wipePanel();
@@ -721,4 +721,8 @@ export function mountDossierAdmin(root, {
     if (dialog.open) dialog.close();
     root.replaceChildren();
   };
+  cleanup.openCreate = () => {
+    if (active && canCreate) openForm(undefined, create);
+  };
+  return cleanup;
 }
